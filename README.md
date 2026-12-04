@@ -4,9 +4,7 @@
 
 # CardioIA · Fase 4: Visão Computacional na Clínica (Assistente Cardiológico Virtual)
 
-## Nome do grupo
-
-[PREENCHER: nome do grupo]
+## Nome do grupo - Grupo 7
 
 ## 👨‍🎓 Integrantes: 
 - <a href="https://www.linkedin.com/in/cauanotto">Cauan Otto Rodrigues Sousa (RM567940)</a>
