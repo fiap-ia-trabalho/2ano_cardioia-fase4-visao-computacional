@@ -1,0 +1,13 @@
+# Dados brutos e processados: regenerados pelo notebook 01 (licenças NC/ND restringem redistribuição)
+data/raw/
+data/processed/
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+# App mobile
+app/mobile/node_modules/
+app/mobile/.expo/
+app/mobile/dist/
+.DS_Store

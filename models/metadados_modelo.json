@@ -1,0 +1,51 @@
+{
+  "modelo_padrao": "vgg16_transfer.keras",
+  "limiar": 0.5,
+  "faixa_duvida": 0.15,
+  "classes": {
+    "0": "nao_covid",
+    "1": "covid"
+  },
+  "rotulos": {
+    "nao_covid": "Não COVID-19 (outras pneumonias ou sem achado)",
+    "covid": "Compatível com COVID-19"
+  },
+  "entrada": {
+    "tamanho": 224,
+    "canais": 1,
+    "pipeline": "src/preprocessamento.py::preprocessar"
+  },
+  "dataset": {
+    "nome": "COVID-19 Image Data Collection (ieee8023)",
+    "commit": "78543292f8b01d5e0ed1d0e15dce71949f0657bb"
+  },
+  "metricas_teste": {
+    "CNN do zero": {
+      "acuracia": 0.3,
+      "precisao": 0.4286,
+      "recall_sensibilidade": 0.0435,
+      "especificidade": 0.871,
+      "f1": 0.0789,
+      "f1_macro": 0.2572,
+      "roc_auc": 0.4222,
+      "vp": 3.0,
+      "fp": 4.0,
+      "vn": 27.0,
+      "fn": 66.0
+    },
+    "VGG16 (Transfer Learning)": {
+      "acuracia": 0.64,
+      "precisao": 0.7538,
+      "recall_sensibilidade": 0.7101,
+      "especificidade": 0.4839,
+      "f1": 0.7313,
+      "f1_macro": 0.5929,
+      "roc_auc": 0.5713,
+      "vp": 49.0,
+      "fp": 16.0,
+      "vn": 15.0,
+      "fn": 20.0
+    }
+  },
+  "tensorflow": "2.20.0"
+}

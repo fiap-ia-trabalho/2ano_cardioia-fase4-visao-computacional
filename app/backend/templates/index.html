@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CardioIA · Assistente Cardiológico Virtual</title>
+  <style>
+    :root { --azul:#1f3b57; --covid:#c0392b; --nao:#2c7fb8; --duvida:#d68910; --cinza:#5d6d7e; --fundo:#f4f6f8; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--fundo); color:#1b2631; }
+    header { background:var(--azul); color:#fff; padding:18px 24px; }
+    header h1 { margin:0; font-size:1.35rem; } header p { margin:4px 0 0; opacity:.8; font-size:.9rem; }
+    main { max-width:980px; margin:24px auto; padding:0 16px; }
+    .cartao { background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,.08); margin-bottom:18px; }
+    .envio { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    input[type=file] { flex:1; min-width:220px; padding:10px; border:2px dashed #aab7c4; border-radius:8px; background:#fafbfc; }
+    button { background:var(--azul); color:#fff; border:0; border-radius:8px; padding:12px 22px; font-size:1rem; cursor:pointer; }
+    .erro { background:#fdecea; color:#922b21; padding:12px; border-radius:8px; }
+    .resultado { display:grid; grid-template-columns: 1fr 1fr 1.2fr; gap:16px; align-items:start; }
+    @media (max-width: 760px) { .resultado { grid-template-columns: 1fr; } }
+    figure { margin:0; } figure img { width:100%; border-radius:8px; display:block; }
+    figcaption { font-size:.8rem; color:var(--cinza); margin-top:6px; text-align:center; }
+    .classe { font-size:1.3rem; font-weight:700; margin:0 0 8px; }
+    .covid { color:var(--covid); } .nao_covid { color:var(--nao); } .inconclusivo { color:var(--duvida); }
+    .barra { position:relative; height:22px; background:#ecf0f1; border-radius:11px; overflow:hidden; margin:10px 0 4px; }
+    .barra .valor { height:100%; }
+    .barra .zona { position:absolute; top:0; height:100%; background:rgba(214,137,16,.25); border-left:1px dashed var(--duvida); border-right:1px dashed var(--duvida); }
+    .escala { display:flex; justify-content:space-between; font-size:.75rem; color:var(--cinza); }
+    .aviso { font-size:.8rem; color:var(--cinza); font-style:italic; margin-top:14px; border-top:1px solid #eee; padding-top:10px; }
+    table { width:100%; border-collapse:collapse; font-size:.85rem; } td, th { padding:6px 8px; border-bottom:1px solid #eee; text-align:left; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>CardioIA · Assistente Cardiológico Virtual</h1>
+  <p>Fase 4 · Visão Computacional na Clínica · protótipo acadêmico</p>
+</header>
+<main>
+  <section class="cartao">
+    <form class="envio" action="/analisar" method="post" enctype="multipart/form-data">
+      <input type="file" name="imagem" accept="image/*" required aria-label="Radiografia de tórax">
+      <button type="submit">Analisar radiografia</button>
+    </form>
+    <p style="font-size:.85rem;color:var(--cinza);margin:10px 0 0">Envie uma radiografia de tórax frontal (PNG ou JPG, até 10 MB). A imagem não é armazenada.</p>
+  </section>
+
+  {% if erro %}<div class="erro cartao">{{ erro }}</div>{% endif %}
+
+  {% if resultado %}
+  <section class="cartao">
+    <div class="resultado">
+      <figure><img src="data:image/png;base64,{{ resultado.imagem_png_base64 }}" alt="Radiografia pré-processada"><figcaption>{{ nome }} · pré-processada (224×224, CLAHE)</figcaption></figure>
+      <figure><img src="data:image/png;base64,{{ resultado.gradcam_png_base64 }}" alt="Mapa de calor Grad-CAM"><figcaption>Onde o modelo olhou (Grad-CAM): vermelho pesou mais</figcaption></figure>
+      <div>
+        <p class="classe {{ resultado.classe }}">{{ resultado.rotulo }}</p>
+        <div>Probabilidade de COVID-19: <strong>{{ '%.0f' % (resultado.probabilidade_covid * 100) }}%</strong></div>
+        {% set cor = {'covid':'var(--covid)','nao_covid':'var(--nao)','inconclusivo':'var(--duvida)'}[resultado.classe] %}
+        <div class="barra">
+          <div class="valor" style="width:{{ resultado.probabilidade_covid * 100 }}%;background:{{ cor }}"></div>
+          <div class="zona" style="left:{{ resultado.faixa_inconclusiva[0] * 100 }}%;width:{{ (resultado.faixa_inconclusiva[1] - resultado.faixa_inconclusiva[0]) * 100 }}%"></div>
+        </div>
+        <div class="escala"><span>0%</span><span>zona inconclusiva</span><span>100%</span></div>
+        <p>{{ resultado.mensagem }}</p>
+        <p class="aviso">{{ resultado.aviso }} Modelo: {{ resultado.modelo }}.</p>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="cartao">
+    <h3 style="margin-top:0">Sobre o modelo</h3>
+    <table>
+      <tr><th>Modelo em uso</th><td>{{ meta.modelo_padrao }}</td></tr>
+      <tr><th>Dataset</th><td>{{ meta.dataset.nome }} (commit {{ meta.dataset.commit[:7] }})</td></tr>
+      {% for nome, m in meta.metricas_teste.items() %}
+      <tr><th>{{ nome }} · teste</th><td>acurácia {{ ('%.1f' % (m.acuracia*100))|replace('.',',') }}% · recall {{ ('%.1f' % (m.recall_sensibilidade*100))|replace('.',',') }}% · especificidade {{ ('%.1f' % (m.especificidade*100))|replace('.',',') }}% · AUC {{ ('%.2f' % m.roc_auc)|replace('.',',') }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+</main>
+</body>
+</html>
