@@ -38,7 +38,7 @@ Depois de estruturar o monitoramento contínuo na Fase 3, a CardioIA passa a ana
 
 ## 🎥 Vídeo de demonstração (Ir Além 2)
 
-▶️ **[PREENCHER: link do YouTube não listado, até 3 minutos]**
+▶️ **https://youtu.be/W6cd4AM7l8s?is=Qdi-C02JJZVz3wyC**
 
 Roteiro cronometrado, com quem fala em cada trecho: [`docs/roteiro_video.md`](docs/roteiro_video.md).
 
