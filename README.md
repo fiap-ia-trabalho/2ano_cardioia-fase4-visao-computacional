@@ -1,263 +1,169 @@
-# CardioIA · Fase 4: Visão Computacional na Clínica
+# FIAP - Faculdade de Informática e Administração Paulista
 
-**Assistente Cardiológico Virtual:** protótipo que pré-processa radiografias de tórax públicas, classifica com redes neurais convolucionais (CNN do zero e Transfer Learning com VGG16) e apresenta o resultado de forma acessível em um notebook interativo, em uma página web (Flask) e em um app mobile (React Native).
+<p align="center">
+<a href= "https://www.fiap.com.br/"><img src="assets/logo-fiap.png" alt="FIAP - Faculdade de Informática e Admnistração Paulista" border="0" width=40% height=40%></a>
+</p>
 
-Projeto acadêmico · FIAP · 2º ano de Inteligência Artificial · Fase 4, Capítulo 1.
+<br>
 
-> **Aviso:** exercício de faculdade. O modelo não foi validado clinicamente, foi treinado com imagens públicas de artigos científicos e tem vieses documentados neste repositório. Nada aqui deve ser usado para diagnóstico ou decisão médica.
+# CardioIA · Fase 4: Visão Computacional na Clínica (Assistente Cardiológico Virtual)
 
----
+## Nome do grupo
 
-## Grupo
+[PREENCHER: nome do grupo]
 
-| Integrante | RM | Principais responsabilidades |
-|---|---|---|
-| Cauan Otto Rodrigues Sousa | RM567940 | Parte 1: pipeline de pré-processamento, controle de qualidade e relatório da Parte 1 |
-| Fernando A. Gurgel | RM567606 | Parte 2: CNN treinada do zero e validação cruzada por paciente (notebook 02b) |
-| Iraci Monteiro Souza | RM567544 | Parte 2: Transfer Learning com VGG16, métricas e protótipo interativo; coordenação e README |
-| Maria Luisa Rodrigues Nascimento | RM567659 | Ir Além 1: análise de vieses, métricas de fairness e relatório técnico |
-| Rafaela Torres Martins | RM567735 | Ir Além 2: backend Flask, app React Native e vídeo de demonstração |
+## 👨‍🎓 Integrantes: 
+- <a href="https://www.linkedin.com/in/cauanotto">Cauan Otto Rodrigues Sousa (RM567940)</a>
+- <a href="https://www.linkedin.com/in/fernando-gurgel-75aa8369">Fernando A. Gurgel (RM567606)</a>
+- <a href="https://www.linkedin.com/in/iraci-souza-bab42034">Iraci Monteiro Souza (RM567544)</a> 
+- <a href="https://www.linkedin.com/in/malu-rodrigues-bb756b271">Maria Luisa Rodrigues Nascimento (RM567659)</a> 
+- <a href="https://www.linkedin.com/in/rafaela-torres222">Rafaela Torres Martins (RM567735)</a>
 
-**Tutor:** Leonardo Ruiz Orabona · **Coordenador:** André Godoi
+## 👩‍🏫 Professores:
+### Tutor(a) 
+- Leonardo Ruiz Orabona
+### Coordenador(a)
+- <a href="https://www.linkedin.com/in/andregodoichiovato/">André Godoi</a>
 
-Grupo de 5 integrantes, dentro da estrutura recomendada (2 a 5). Cada parte teve um responsável principal, e todos revisaram notebooks e relatórios antes da entrega.
 
-## Vídeo de demonstração (Ir Além 2)
+## 📜 Descrição
+
+> **Aviso:** projeto acadêmico. O modelo não foi validado clinicamente e não deve ser usado para diagnóstico ou decisão médica.
+
+Depois de estruturar o monitoramento contínuo na Fase 3, a CardioIA passa a analisar **imagens médicas**. Nesta fase construímos um protótipo de **Assistente Cardiológico Virtual** que recebe uma radiografia de tórax, aplica um pipeline de pré-processamento, classifica a imagem com redes neurais convolucionais e apresenta o resultado de forma simples, com nível de confiança e mapa de calor mostrando onde a rede olhou. A radiografia de tórax é o exame de imagem mais pedido no pronto-socorro de cardiologia, porque dispneia e dor torácica podem ter causa cardíaca ou pulmonar.
+
+**Dados.** Usamos o *COVID-19 Image Data Collection* (Cohen et al., 2020), dataset público com identificador de paciente, sexo, idade e licença por imagem, fixado por commit. Selecionamos 698 radiografias frontais de **424 pacientes** e 40 países, com duas classes: `covid` (478) e `nao_covid` (220, outras pneumonias, tuberculose ou sem achado). A escolha responde ao feedback da Fase 1, em que nossas imagens vinham de um único indivíduo.
+
+**Parte 1, pré-processamento.** Controle de qualidade (formatos, modos de cor, tamanhos e duplicatas por hash perceptual), conversão para cinza 8 bits, redimensionamento para 224 × 224 **preservando a proporção** do tórax, equalização CLAHE e divisão 70/15/15 **por paciente e por grupo de duplicatas**. Encontramos 14 radiografias repetidas com pacientes diferentes, que uma divisão só por paciente não pegaria. Uma divisão ingênua, imagem a imagem, colocaria 66% das imagens de teste com um "irmão" no treino.
+
+**Parte 2, classificação.** Comparamos uma **CNN treinada do zero** com **Transfer Learning na VGG16** (cabeça nova e depois ajuste fino do bloco 5), com pesos de classe, aumento de dados sem espelhamento (que inverteria o coração) e parada antecipada. Avaliamos com acurácia, precisão, recall, F1, especificidade, AUC e matriz de confusão, intervalos de confiança e validação cruzada por paciente. A VGG16 foi melhor em todas as avaliações (AUC 0,76 contra 0,61 na validação cruzada).
+
+**Protótipo.** O mesmo modelo é apresentado em três formas: painel interativo no Colab, página web e API em **Flask**, e app **React Native** (Ir Além 2). Todos mostram a categoria, a probabilidade, a faixa "inconclusivo" (0,35 a 0,65), o Grad-CAM e o aviso de que a decisão é do médico.
+
+**Ética e fairness (Ir Além 1).** Medimos que, sem olhar nenhum pixel, país, site de origem e incidência preveem a classe com AUC 0,91. O Grad-CAM mostrou a rede olhando para letras de marcação nos falsos positivos. Calculamos paridade demográfica, impacto desigual, igualdade de oportunidade e chances equalizadas por sexo, idade e incidência, testamos limiares por grupo e propusemos mitigações.
+
+## 🎥 Vídeo de demonstração (Ir Além 2)
 
 ▶️ **[PREENCHER: link do YouTube não listado, até 3 minutos]**
 
-Roteiro cronometrado em [`docs/roteiro_video.md`](docs/roteiro_video.md).
+Roteiro cronometrado, com quem fala em cada trecho: [`docs/roteiro_video.md`](docs/roteiro_video.md).
 
----
-
-## Sumário
-
-1. [Resumo da entrega](#resumo-da-entrega)
-2. [Onde está cada critério de avaliação](#onde-está-cada-critério-de-avaliação)
-3. [Continuidade com as fases anteriores](#continuidade-com-as-fases-anteriores)
-4. [Estrutura do repositório](#estrutura-do-repositório)
-5. [Como executar](#como-executar)
-6. [Parte 1: pré-processamento](#parte-1-pré-processamento)
-7. [Parte 2: CNN do zero e Transfer Learning](#parte-2-cnn-do-zero-e-transfer-learning)
-8. [Protótipo de apresentação](#protótipo-de-apresentação)
-9. [Ir Além 1: ética e fairness](#ir-além-1-ética-e-fairness)
-10. [Ir Além 2: app mobile](#ir-além-2-app-mobile)
-11. [Governança e limitações](#governança-e-limitações)
-12. [Referências](#referências)
-
----
-
-## Resumo da entrega
-
-* **Dataset público:** COVID-19 Image Data Collection (Cohen et al., 2020), 698 radiografias frontais de **424 pacientes** e 40 países, versão fixada por commit.
-* **Tarefa:** classificar a radiografia em `covid` (padrão compatível com pneumonia por COVID-19) ou `nao_covid` (outras pneumonias, tuberculose ou sem achado).
-* **Pipeline:** controle de qualidade (formatos, tamanhos, duplicatas por hash perceptual), conversão para cinza 8 bits, 224 × 224 preservando a proporção, CLAHE, divisão 70/15/15 **por paciente e por grupo de duplicatas**.
-* **Modelos:** CNN de 5 camadas convolucionais treinada do zero e VGG16 pré-treinada no ImageNet com ajuste fino do bloco 5.
-* **Avaliação:** acurácia, precisão, recall, F1, especificidade, AUC, matriz de confusão, intervalos de confiança por *bootstrap* e **validação cruzada agrupada por paciente**.
-* **Protótipo:** painel interativo no Colab, página web e API em Flask, app React Native (Expo), todos com probabilidade, faixa "inconclusivo", mapa de calor Grad-CAM e aviso clínico.
-* **Ir Além 1:** limitações do dataset, atalhos medidos, métricas de fairness por sexo, idade e incidência, mitigação testada.
-
-## Onde está cada critério de avaliação
+## ✅ Onde está cada critério de avaliação
 
 | Critério | Pontos | Onde está |
 |---|---|---|
 | Pipeline de pré-processamento implementado | 3 | [`notebooks/01_preprocessamento.ipynb`](notebooks/01_preprocessamento.ipynb), [`src/preprocessamento.py`](src/preprocessamento.py), relatório [`docs/relatorio_parte1_preprocessamento.pdf`](docs/relatorio_parte1_preprocessamento.pdf) |
-| Treinamento e avaliação de CNN do zero | 2 | [`notebooks/02_cnn_classificacao.ipynb`](notebooks/02_cnn_classificacao.ipynb) seções 3 e 6, [`notebooks/02b_validacao_cruzada.ipynb`](notebooks/02b_validacao_cruzada.ipynb) |
-| Implementação de Transfer Learning funcional | 2 | notebook 02, seções 4 e 6 (VGG16, extração + ajuste fino); notebook 02b |
-| Apresentação dos resultados em protótipo simples | 2 | notebook 02, seção 8 (painel interativo); [`app/backend/`](app/backend/) (Flask) |
-| Documentação clara | 1 | este README, relatórios em [`docs/`](docs/), notebooks comentados e salvos com saídas |
-| Trabalho em equipe (extra) | 1 | seção [Grupo](#grupo): 5 integrantes |
+| Treinamento e avaliação de CNN do zero | 2 | [`notebooks/02_cnn_classificacao.ipynb`](notebooks/02_cnn_classificacao.ipynb) (seções 3 e 6), [`notebooks/02b_validacao_cruzada.ipynb`](notebooks/02b_validacao_cruzada.ipynb) |
+| Implementação de Transfer Learning funcional | 2 | notebook 02 (seções 4 e 6, VGG16) e notebook 02b |
+| Apresentação dos resultados em protótipo simples | 2 | notebook 02 (seção 8, painel interativo) e [`app/backend/`](app/backend/) (Flask) |
+| Documentação clara | 1 | este README, [`docs/relatorio_tecnico_completo.md`](docs/relatorio_tecnico_completo.md), relatórios em PDF e notebooks salvos com saídas |
+| Trabalho em equipe (extra) | 1 | 5 integrantes; divisão de tarefas abaixo |
 | Ir Além 1: ética e fairness | | [`notebooks/03_fairness_vieses.ipynb`](notebooks/03_fairness_vieses.ipynb), [`docs/relatorio_ir_alem_1_etica_fairness.pdf`](docs/relatorio_ir_alem_1_etica_fairness.pdf) |
 | Ir Além 2: app mobile | | [`app/mobile/`](app/mobile/) (React Native), [`app/backend/`](app/backend/) (Flask), vídeo acima |
-| Prints das métricas | | [`reports/figuras/`](reports/figuras/) e seção [Parte 2](#parte-2-cnn-do-zero-e-transfer-learning) |
+| Prints das métricas | | [`reports/figuras/`](reports/figuras/) e seção de resultados abaixo |
 
-## Continuidade com as fases anteriores
+**Divisão de tarefas:** Cauan (Parte 1: pipeline e relatório), Fernando (CNN do zero e validação cruzada), Iraci (Transfer Learning, protótipo interativo e documentação), Maria Luisa (Ir Além 1: vieses e fairness), Rafaela (Ir Além 2: Flask, app e vídeo). Todos revisaram notebooks e relatórios antes da entrega.
 
-* **Fase 1, base visual.** O feedback do professor apontou que nossas 108 imagens de ECG vinham de um único indivíduo, com baixa diversidade clínica. Nesta fase escolhemos um dataset com **424 pacientes independentes** e identificador de paciente, e fizemos exatamente o que a Fase 1 recomendava: divisão por paciente. Fomos além: encontramos **14 imagens repetidas com `patientid` diferentes** (a mesma radiografia publicada em dois artigos) e as agrupamos também.
-* **Fase 1, governança.** Mantivemos o manifesto com hash SHA-256, origem, DOI, URL e **licença por imagem** ([`data/manifest.csv`](data/manifest.csv)).
-* **Fase 2, vazamento.** Repetimos a medição de vazamento da Fase 2: uma divisão ingênua, imagem a imagem, colocaria **66% das imagens de teste** com o mesmo paciente ou uma duplicata no treino.
-* **Fase 3, interfaces.** O protótipo web e o app seguem a ideia do portal da Fase 3: o resultado da IA é sempre mostrado com nível de confiança e aviso de apoio à decisão.
+## 📊 Principais resultados
 
-## Estrutura do repositório
+| | CNN do zero | VGG16 (Transfer Learning) |
+|---|---|---|
+| AUC na validação | 0,70 | **0,77** (modelo escolhido) |
+| AUC no teste (100 imagens, 59 pacientes) | 0,42 | 0,57 |
+| AUC na validação cruzada por paciente (5 folds × 2) | 0,61 ± 0,09 | **0,76 ± 0,06** |
+| Baseline só com metadados, sem pixel | 0,91 ± 0,04 | |
 
-```
-fiap-ia-trabalho-2ano_cardioia-fase4-visao-computacional/
-├── README.md
-├── requirements.txt
-├── data/
-│   └── manifest.csv                  # 698 imagens: split, classe, paciente, sexo, idade, hash, licença, DOI
-├── src/
-│   ├── preprocessamento.py           # pipeline único (notebooks e Flask)
-│   ├── modelagem.py                  # CNN do zero, VGG16, Grad-CAM, métricas
-│   └── assistente.py                 # lógica do assistente usada pelo Flask
-├── notebooks/                        # todos salvos COM as saídas
-│   ├── 01_preprocessamento.ipynb     # Parte 1
-│   ├── 02_cnn_classificacao.ipynb    # Parte 2 + protótipo interativo
-│   ├── 02b_validacao_cruzada.ipynb   # Parte 2: estimativa robusta por paciente
-│   └── 03_fairness_vieses.ipynb      # Ir Além 1
-├── models/                           # cnn_do_zero.keras, vgg16_transfer.keras, metadados_modelo.json
-├── reports/
-│   ├── figuras/                      # prints de métricas, curvas, Grad-CAM, telas do protótipo
-│   └── *.csv                         # métricas de teste, validação cruzada e fairness
-├── app/
-│   ├── backend/                      # Flask: página web + API /api/prever
-│   └── mobile/                       # React Native (Expo SDK 58)
-└── docs/
-    ├── relatorio_parte1_preprocessamento.md / .pdf
-    ├── relatorio_ir_alem_1_etica_fairness.md / .pdf
-    └── roteiro_video.md
-```
+O teste de 100 imagens caiu desfavorável (intervalo de 95% da VGG16 de 0,41 a 0,76); por isso a validação cruzada é a estimativa principal, e não trocamos o teste para melhorar o número. O baseline de metadados mostra que a origem da imagem "entrega" o rótulo, o principal achado ético do trabalho. Análise completa em [`docs/relatorio_tecnico_completo.md`](docs/relatorio_tecnico_completo.md).
 
-As imagens (`data/raw/` e `data/processed/`) **não** estão no repositório: são baixadas e regeneradas pelo notebook 01, porque várias licenças (CC BY-NC-SA, CC BY-NC-ND) restringem a redistribuição.
+![Métricas no teste](reports/figuras/02_tabela_metricas_teste.png)
 
-## Como executar
+![Matrizes de confusão e ROC](reports/figuras/02_matrizes_confusao_roc.png)
 
-### No Google Colab (recomendado)
-
-Abra cada notebook pelo GitHub no Colab (`File › Open notebook › GitHub`) e use `Ambiente de execução › Executar tudo`. A primeira célula clona este repositório e o dataset. Para o notebook 02, ative a GPU (T4).
-
-| Notebook | Tempo aproximado |
+| Protótipo web (Flask) | App mobile (React Native) |
 |---|---|
-| 01 pré-processamento | 1 minuto |
-| 02 CNN e Transfer Learning | 5 min com GPU, cerca de 25 min só com CPU |
-| 02b validação cruzada | 10 min com GPU, cerca de 45 min só com CPU |
-| 03 fairness | 2 minutos |
+| ![Flask](reports/figuras/04_prototipo_flask.png) | ![App](reports/figuras/04_app_mobile_2_resultado.png) |
 
-### Localmente
+
+## 📁 Estrutura de pastas
+
+Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
+
+- <b>app</b>: protótipos de apresentação. Em `app/backend`, o servidor Flask (página web e API `/api/prever`); em `app/mobile`, o app React Native com Expo (Ir Além 2).
+
+- <b>assets</b>: aqui estão os arquivos relacionados a elementos não-estruturados deste repositório, como imagens (logo da FIAP).
+
+- <b>data</b>: `manifest.csv`, com uma linha por imagem (conjunto, classe, paciente, sexo, idade, hash SHA-256, licença, DOI e URL). As imagens não são versionadas: o notebook 01 baixa o dataset e regenera tudo, porque várias licenças (CC BY-NC-SA, CC BY-NC-ND) restringem a redistribuição.
+
+- <b>docs</b>: documentos da atividade: relatório da Parte 1 e relatório do Ir Além 1 (Markdown e PDF, 2 páginas cada), relatório técnico completo e roteiro do vídeo.
+
+- <b>models</b>: modelos treinados (`cnn_do_zero.keras`, `vgg16_transfer.keras`) e `metadados_modelo.json` com limiar, zona inconclusiva, métricas e versão do dataset.
+
+- <b>notebooks</b>: notebooks do Google Colab, todos salvos com as saídas: 01 (Parte 1), 02 (Parte 2 e protótipo interativo), 02b (validação cruzada) e 03 (Ir Além 1).
+
+- <b>reports</b>: prints das métricas, curvas de treino, Grad-CAM e telas dos protótipos em `figuras/`, e tabelas de métricas em CSV.
+
+- <b>src</b>: código-fonte reaproveitado: `preprocessamento.py` (pipeline único, usado pelos notebooks e pelo Flask), `modelagem.py` (CNNs, Grad-CAM e métricas) e `assistente.py` (lógica do assistente).
+
+- <b>requirements.txt</b>: bibliotecas Python necessárias.
+
+- <b>README.md</b>: arquivo que serve como guia e explicação geral sobre o projeto (o mesmo que você está lendo agora).
+
+## 🔧 Como executar o código
+
+**Pré-requisitos:** Python 3.11 ou superior com TensorFlow 2.17+, scikit-learn, OpenCV, pandas, matplotlib e Flask (`requirements.txt`); Node.js 20+ e o app Expo Go (SDK 58) no celular para o Ir Além 2. Testado com TensorFlow 2.20, Python 3.13 e Expo SDK 58 (React Native 0.88).
+
+**1. Obter o código**
 
 ```bash
 git clone https://github.com/fiap-ia-trabalho/fiap-ia-trabalho-2ano_cardioia-fase4-visao-computacional.git
 cd fiap-ia-trabalho-2ano_cardioia-fase4-visao-computacional
 pip install -r requirements.txt
-jupyter notebook notebooks/
 ```
 
-### Protótipo web (Flask)
+**2. Parte 1 e Parte 2 (notebooks).** No Google Colab, abra cada notebook pelo GitHub (`Arquivo › Abrir notebook › GitHub`) e use `Ambiente de execução › Executar tudo`; a primeira célula clona o repositório e o dataset. Localmente: `jupyter notebook notebooks/`. Execute na ordem:
+
+| Notebook | O que faz | Tempo aproximado |
+|---|---|---|
+| `01_preprocessamento.ipynb` | baixa o dataset, gera `data/processed/` e o manifesto | 1 min |
+| `02_cnn_classificacao.ipynb` | treina e avalia as duas CNNs; protótipo interativo | 5 min com GPU T4, cerca de 25 min em CPU |
+| `02b_validacao_cruzada.ipynb` | validação cruzada por paciente | 10 min com GPU, cerca de 45 min em CPU |
+| `03_fairness_vieses.ipynb` | vieses e métricas de fairness | 2 min |
+
+**3. Protótipo web (Flask).** Na raiz do repositório:
 
 ```bash
-python app/backend/app.py          # abre em http://localhost:5000
+python app/backend/app.py        # abre em http://localhost:5000
+curl -F "imagem=@radiografia.png" http://localhost:5000/api/prever   # API JSON
 ```
 
-API: `curl -F "imagem=@radiografia.png" http://localhost:5000/api/prever`
+**4. App mobile (Ir Além 2).** Com o Flask rodando e o celular na mesma rede Wi-Fi:
 
-### App mobile
+```bash
+cd app/mobile
+npm install
+npx expo start      # ler o QR code com o Expo Go
+```
 
-Ver [`app/mobile/README.md`](app/mobile/README.md): `cd app/mobile && npm install && npx expo start`, e ler o QR code com o Expo Go.
+No app, informe `http://IP_DO_COMPUTADOR:5000` e toque em **Testar**. Detalhes em [`app/mobile/README.md`](app/mobile/README.md).
 
----
 
-## Parte 1: pré-processamento
+## 🗃 Histórico de lançamentos
 
-Relatório de 2 páginas: [`docs/relatorio_parte1_preprocessamento.pdf`](docs/relatorio_parte1_preprocessamento.pdf).
+* 1.0.0 - 04/12/2026
+    * README no modelo da coordenação; relatório técnico completo movido para `docs/`
+* 0.5.0 - 23/11/2026
+    * Ir Além 2: app React Native integrado ao Flask, testado de ponta a ponta; roteiro do vídeo
+* 0.4.0 - 23/11/2026
+    * Ir Além 1: limitações do dataset, atalhos e métricas de fairness; relatório técnico
+* 0.3.0 - 23/11/2026
+    * Parte 2: validação cruzada por paciente; protótipo Flask
+* 0.2.0 - 22/11/2026
+    * Parte 2: CNN do zero e Transfer Learning com VGG16; métricas, Grad-CAM e painel interativo
+* 0.1.0 - 22/11/2026
+    * Parte 1: pipeline de pré-processamento, divisão por paciente e relatório
 
-| Etapa | Resultado |
-|---|---|
-| Seleção | 950 registros → 866 raio-X → 782 frontais → **698** com achado conhecido |
-| Classes | 478 `covid` · 220 `nao_covid` |
-| Qualidade | 0 ilegíveis; 2 formatos, 4 modos de cor, 157 a 5.623 px; 15 pares de duplicatas (dHash 16 × 16) |
-| Transformação | cinza 8 bits → 224 × 224 com proporção preservada → CLAHE → PNG |
-| Divisão | treino 498 (303 pacientes) · validação 100 (62) · teste 100 (59), zero paciente em comum |
-| Normalização | [0, 1] na CNN do zero; média do ImageNet na VGG16 (dentro do modelo) |
-| Aumento de dados | rotação ±5°, deslocamento 5%, zoom 10%, contraste 10%; **sem espelhamento** (inverteria o coração) |
+## 📋 Licença
 
-![Etapas do pipeline](reports/figuras/01_etapas_pipeline.png)
+<img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/cc.svg?ref=chooser-v1"><img style="height:22px!important;margin-left:3px;vertical-align:text-bottom;" src="https://mirrors.creativecommons.org/presskit/icons/by.svg?ref=chooser-v1"><p xmlns:cc="http://creativecommons.org/ns#" xmlns:dct="http://purl.org/dc/terms/"><a property="dct:title" rel="cc:attributionURL" href="https://github.com/agodoi/template">MODELO GIT FIAP</a> por <a rel="cc:attributionURL dct:creator" property="cc:attributionName" href="https://fiap.com.br">Fiap</a> está licenciado sobre <a href="http://creativecommons.org/licenses/by/4.0/?ref=chooser-v1" target="_blank" rel="license noopener noreferrer" style="display:inline-block;">Attribution 4.0 International</a>.</p>
 
-## Parte 2: CNN do zero e Transfer Learning
-
-| | CNN do zero | VGG16 (Transfer Learning) |
-|---|---|---|
-| Parâmetros treináveis | 388 mil | 66 mil (fase A) e 7,1 milhões (fase B, bloco 5 liberado) |
-| Treino | Adam 1e-3, até 40 épocas, parada pela AUC de validação | fase A: cabeça nova, Adam 1e-3; fase B: ajuste fino, Adam 1e-5 |
-| Desbalanceamento | pesos de classe | pesos de classe |
-| AUC na validação | 0,70 | **0,77** (modelo escolhido) |
-| AUC no teste | 0,42 | 0,57 |
-| AUC na validação cruzada | 0,61 ± 0,09 | 0,76 ± 0,06 |
-
-### Resultados no conjunto de teste (100 imagens, 59 pacientes nunca vistos)
-
-![Tabela de métricas no teste](reports/figuras/02_tabela_metricas_teste.png)
-
-![Matrizes de confusão e ROC](reports/figuras/02_matrizes_confusao_roc.png)
-
-### Validação cruzada por paciente
-
-Como o teste tem só 100 imagens, repetimos a avaliação com **5 folds agrupados por paciente, 2 repetições** ([`notebooks/02b_validacao_cruzada.ipynb`](notebooks/02b_validacao_cruzada.ipynb)). Média ± desvio-padrão dos 10 folds:
-
-| Abordagem | AUC | Acurácia | F1 macro | Recall | Especificidade |
-|---|---|---|---|---|---|
-| CNN do zero | 0,61 ± 0,09 | 0,62 ± 0,12 | 0,45 ± 0,09 | 0,77 ± 0,35 | 0,29 ± 0,39 |
-| **VGG16 (Transfer Learning, extratora)** | **0,76 ± 0,06** | **0,73 ± 0,03** | **0,69 ± 0,04** | 0,78 ± 0,04 | 0,61 ± 0,08 |
-| Baseline só com metadados (país, site, incidência; sem pixel) | 0,91 ± 0,04 | 0,86 ± 0,05 | 0,83 ± 0,06 | 0,92 ± 0,06 | 0,73 ± 0,12 |
-
-![Validação cruzada](reports/figuras/02b_validacao_cruzada.png)
-
-### O que os números dizem
-
-1. **Transfer Learning venceu a CNN do zero** em todas as formas de avaliação: AUC de validação 0,77 contra 0,70, AUC no teste 0,57 contra 0,42 e validação cruzada 0,76 contra 0,61. Com cerca de 500 imagens de treino, uma rede que já sabe extrair bordas e texturas do ImageNet aprende muito mais que uma rede começando do zero, como visto em aula.
-2. **O teste de 100 imagens foi um sorteio desfavorável.** A AUC da VGG16 caiu de 0,77 (validação) para 0,57 (teste), e o intervalo de 95% do teste vai de 0,41 a 0,76. Na validação cruzada, a mesma abordagem varia de 0,65 a 0,82 entre folds. Com cerca de 60 pacientes por conjunto, **quais** pacientes caem no teste pesa tanto quanto o modelo. Por isso tratamos a validação cruzada como estimativa principal e não escolhemos outra divisão de teste para "melhorar" o número, o que seria olhar o teste.
-3. **A CNN do zero ficou instável.** A acurácia de validação oscilou entre 0,34 e 0,75 de uma época para outra, e no teste ela previu quase tudo como não COVID com limiar 0,5 (recall 4%). O desvio de 0,35 no recall da validação cruzada mostra o mesmo comportamento: dependendo do fold, ela pende toda para um lado.
-4. **O resultado mais importante é o baseline de metadados.** Sem olhar nenhum pixel, só sabendo o país, o site de origem e a incidência, uma regressão logística chega a AUC 0,91, acima das duas CNNs. O dataset "entrega" o rótulo pela origem da imagem. Isso explica por que modelos treinados com este tipo de dataset chegam a números altos que não se mantêm em hospitais externos (DeGrave et al., 2021), e por que nós, ao dividir por paciente e remover duplicatas, obtivemos números bem mais modestos e mais honestos. Analisamos esse risco no Ir Além 1.
-5. **Comparação com a Fase 2:** lá o vazamento inflava a acurácia em 6 pontos; aqui, a divisão ingênua colocaria 66% das imagens de teste com um "irmão" no treino.
-
-### Onde a rede olha (Grad-CAM)
-
-![Grad-CAM](reports/figuras/02_gradcam_exemplos.png)
-
-Nos acertos, o calor fica em geral sobre os campos pulmonares e o mediastino. Nos **dois falsos positivos com probabilidade 0,99 e 1,00**, o calor está sobre as **letras de marcação ("R", "L") e o texto "PORTABLE"** no canto da imagem, e não no pulmão. É a evidência visual do atalho medido pelo baseline de metadados: a rede aprendeu que certos marcadores, típicos de aparelhos portáteis de UTI, aparecem mais em pacientes com COVID-19. A correção proposta (recortar só a região pulmonar antes da CNN) está no Ir Além 1.
-
-## Protótipo de apresentação
-
-Três formas de usar o mesmo modelo, com o mesmo pipeline e os mesmos limiares (`models/metadados_modelo.json`):
-
-1. **Notebook interativo** (notebook 02, seção 8): botão de upload no Colab e painel com radiografia, Grad-CAM, barra de probabilidade, faixa inconclusiva (0,35 a 0,65) e aviso.
-2. **Página web em Flask** (`app/backend/`): mesmo painel no navegador; a imagem não é gravada.
-3. **App mobile** (Ir Além 2).
-
-![Protótipo Flask](reports/figuras/04_prototipo_flask.png)
-
-![Painel no notebook](reports/figuras/02_prototipo_exemplo_3.png)
-
-## Ir Além 1: ética e fairness
-
-Relatório técnico de 2 páginas: [`docs/relatorio_ir_alem_1_etica_fairness.pdf`](docs/relatorio_ir_alem_1_etica_fairness.pdf). Principais achados:
-
-* **Atalhos:** sem olhar nenhum pixel, país, site de origem e incidência preveem o rótulo com AUC 0,89 no teste (0,91 na validação cruzada). A origem da imagem "entrega" a classe.
-* **Idade:** razão de impacto desigual de 0,52 (abaixo da regra dos 80%): o modelo diz "COVID" para 83% dos idosos sem a doença e encontra só 57% dos jovens doentes.
-* **Incidência:** imagens sem COVID-19 recebem probabilidade média 0,39 em PA e 0,72 em AP; o modelo associa paciente acamado a COVID-19.
-* **Sexo:** sensibilidade parecida, mas mais alarmes falsos em mulheres, com intervalo de confiança largo.
-* **Mitigação testada:** limiares por incidência reduzem a diferença de oportunidade de 0,26 para 0,14, ao custo de muitos falsos positivos. Propomos dados brasileiros, segmentação pulmonar, validação externa e fairness como critério de liberação.
-
-![Fairness por grupo](reports/figuras/03_fairness_por_grupo.png)
-
-## Ir Além 2: app mobile
-
-App em **React Native (Expo SDK 58)** em [`app/mobile/`](app/mobile/), integrado ao **backend Flask** pela rota `POST /api/prever`.
-
-* Tela única: endereço do servidor com teste de conexão, escolha da imagem (galeria ou câmera), envio e cartão de resultado.
-* Exibe a **categoria detectada pela CNN** em um selo colorido (vermelho: compatível com COVID-19; azul: não COVID-19; laranja: inconclusivo), a probabilidade, a barra com a zona inconclusiva, o Grad-CAM e o aviso.
-* Código separado em `src/api.js` (chamadas HTTP), `src/config.js` e componentes `CartaoResultado` e `BarraProbabilidade`.
-* Verificado: compila para Android e web (`npx expo export`), e a versão web foi testada de ponta a ponta contra o Flask (telas abaixo).
-
-| Escolha da imagem | Resultado |
-|---|---|
-| ![App: escolha](reports/figuras/04_app_mobile_1_escolha.png) | ![App: resultado](reports/figuras/04_app_mobile_2_resultado.png) |
-
----
-
-## Governança e limitações
-
-* **Origem e licença:** imagens públicas, anonimizadas pelos autores das publicações; licença registrada por imagem no manifesto (maioria CC BY-NC-SA e CC BY; 235 sem licença declarada). Uso estritamente acadêmico.
-* **LGPD:** imagem médica é dado pessoal sensível (art. 11). O protótipo não armazena imagens enviadas e não registra dados de pacientes.
-* **Humano no circuito:** o assistente sugere, mostra a confiança e onde olhou, e se declara inconclusivo perto do limiar. A decisão é sempre do médico.
-* **Limitações:** dataset pequeno e montado a partir de artigos (casos típicos e graves); atalhos de origem e incidência medidos; quase nenhuma imagem latino-americana; nenhum paciente pediátrico; teste com 100 imagens; nenhuma validação clínica ou externa.
-* **Reprodutibilidade:** commit do dataset fixado, sementes fixas, notebooks salvos com saídas, versões em `requirements.txt` e em `models/metadados_modelo.json`.
-
-## Referências
-
-* Cohen, J. P.; Morrison, P.; Dao, L. et al. *COVID-19 Image Data Collection: Prospective Predictions Are the Future*. arXiv:2006.11988, 2020. https://github.com/ieee8023/covid-chestxray-dataset
-* Simonyan, K.; Zisserman, A. *Very Deep Convolutional Networks for Large-Scale Image Recognition* (VGG16). ICLR, 2015.
-* Selvaraju, R. R. et al. *Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization*. ICCV, 2017.
-* DeGrave, A. J.; Janizek, J. D.; Lee, S.-I. *AI for radiographic COVID-19 detection selects shortcuts over signal*. Nature Machine Intelligence, 2021.
-* Zuiderveld, K. *Contrast Limited Adaptive Histogram Equalization*. Graphics Gems IV, 1994.
-* Brasil. Lei nº 13.709/2018 (LGPD), arts. 6º e 11.
-* FIAP. Fase 4, Cap. 1 (Visão Computacional na Clínica) e Cap. 11 (Decifrando Imagens: arquiteturas e fine-tuning).
+As radiografias do dataset mantêm as licenças originais de cada imagem, registradas em `data/manifest.csv`; o uso neste projeto é estritamente acadêmico.
