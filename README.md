@@ -38,9 +38,8 @@ Depois de estruturar o monitoramento contínuo na Fase 3, a CardioIA passa a ana
 
 ## 🎥 Vídeo de demonstração (Ir Além 2)
 
-▶️ **https://youtu.be/W6cd4AM7l8s?is=Qdi-C02JJZVz3wyC**
+▶️ **[Assistir no YouTube](https://youtu.be/W6cd4AM7l8s)**
 
-Roteiro cronometrado, com quem fala em cada trecho: [`docs/roteiro_video.md`](docs/roteiro_video.md).
 
 ## ✅ Onde está cada critério de avaliação
 
@@ -109,8 +108,8 @@ Dentre os arquivos e pastas presentes na raiz do projeto, definem-se:
 **1. Obter o código**
 
 ```bash
-git clone https://github.com/fiap-ia-trabalho/fiap-ia-trabalho-2ano_cardioia-fase4-visao-computacional.git
-cd fiap-ia-trabalho-2ano_cardioia-fase4-visao-computacional
+git clone https://github.com/fiap-ia-trabalho/2ano_cardioia-fase4-visao-computacional.git
+cd 2ano_cardioia-fase4-visao-computacional
 pip install -r requirements.txt
 ```
 
